@@ -2,7 +2,7 @@
 
 ----
 
-> ### :pencil2: Everyone is welcome to contribute! Please review, add, or rearrange. :pencil2: 
+> ### :pencil2: Everyone is welcome to contribute! Please review, add, or rearrange.
 > [If you don't see an [Edit] button on top, you need to Sign in/up to Github.]
 ----
 
