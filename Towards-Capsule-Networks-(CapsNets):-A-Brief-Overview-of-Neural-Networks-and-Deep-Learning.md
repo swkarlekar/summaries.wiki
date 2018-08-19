@@ -238,11 +238,19 @@ Geoffrey Hinton’s Capsule Networks, also known as Capsule Nets or CapsNets, we
 
 Given an image of a scattered facial features (such as a nose, two eyes, etc.), a standard CNN will detect the presence of a face regardless of spatial relationships between the objects. However, the concept of inverse graphics allows neural networks to address not only the features present in an image, but also their spatial relationship to each other. 
 
+![Figure 17. The left displays a face with all component pieces in place. The right displays a disordered face.](https://cdn-images-1.medium.com/max/1600/1*pTu8CbnA_MzRbTh6Ia87hA.png)
+
+_[Figure 17. The left displays a face with all component pieces in place. The right displays a disordered face.]_
+
 Inverse graphics mimics how our brain deconstructs a hierarchical representation of the world around us as it receives visual information from the eyes. In other words, the representation of objects in the brain does not depend on view angle and has the property of spatial or orientation-based equivariance. 
 
 Capsule Networks capture spatial equivariance by changing the fundamental building block of the neural network. Instead of having neurons that take scalar inputs like CNNs, capsule networks use objects called capsules, which take in vector inputs. The output of these vectors have geometric interpretation. Specifically, the magnitude of the output vector reflects the probability that a particular feature has been detected. The output vectors also have various dimensions to represent different instantiation parameters, thus encoding the geometric orientation of the objects and encapsulating the spatial relationship between them. 
 
 Further, (in theory) capsule networks require less data than CNNs, making them a more favorable use case for spare data problems. Capsule Networks are not yet widely implemented, but have been shown to outperform CNNs on the MNIST dataset. 
+
+![Figure 18. Given an input image, the capsule layers break down the individual components and their relative directions and positions to each other before the final prediction.](https://cdn-images-1.medium.com/max/2000/1*KhwYeh3Zlj5ionBuZbBM_A.png)
+
+_[Figure 18. Given an input image, the capsule layers break down the individual components and their relative directions and positions to each other before the final prediction.]_
 
 ## Organization
 
@@ -252,19 +260,39 @@ Capsule networks consist of four fundamental layers:
 3.	DigitCaps (Routing Capsule) layer
 4.	Decoder layer  
 
+![Figure 19. Diagram of the layers of capsule network, from input image to the routing capsule layer (also known as DigitCaps layer).](https://d3ansictanv2wj.cloudfront.net/Figure4-132734e4432dcf12d8b0d66efbf58bbb.png)
+
+_[Figure 19. Diagram of the layers of capsule network, from input image to the routing capsule layer (also known as DigitCaps layer).]_
+
 Input images are fed into the first convolutional layer with a ReLU activation function. During this convolutional layer, feature maps are created. 
 
 The second layer, PrimaryCaps layer is composed of feature maps of capsules, where each capsule outputs an activation vector. The squash function is applied to compute final output vectors of this layer. Each capsule in this layer is responsible for detecting a simple feature. 
 
 The third layer, DigitCaps layer is the most complex and is responsible for detecting more complex features and combinations of simpler features from the PrimaryCaps layer. In this layer, there is one capsule for each of the output classes of the dataset. 
 
-Each capsule outputs a vector with a dimensionality specified as the number of instantiation parameters. A transformation matrix Wij is created, given each capsule i in the PrimaryCaps layer and each capsule j in the DigitCaps layer. The transformation matrix is multiplied by the output vector of capsule i, creating an output (u’j|i) which is the prediction of the output of capsule j. Let u’j|i = Wij * uj, where ui is the output of capsule i. 
+Each capsule outputs a vector with a dimensionality specified as the number of instantiation parameters. A transformation matrix W<sub>ij</sub> is created, given each capsule _i_ in the PrimaryCaps layer and each capsule _j_ in the DigitCaps layer. The transformation matrix is multiplied by the output vector of capsule _i_, creating an output (u’<sub>j|i</sub>) which is the prediction of the output of capsule _j_. Let u’<sub>j|i</sub> = W<sub>ij</sub> * u<sub>j</sub>, where u<sub>i</sub> is the output of capsule _i_. 
 
-Next, let cij be the weights of this layer, such that sum of the product of capsule i and all weights cij is equal to 1. Further, the total input to capsule j in the DigitCaps layer is sj = cij*u’j|i, or the weighted sum of the predictions computed using the transformation matrix. 
+![Figure 20. Architecture of the first three encoding layers of the capsule network.](https://cdn-images-1.medium.com/max/2000/1*uItEGzY1I9NK6hl1u4hPYg.png)
 
-Subsequently, the routing by agreement function must be used to determine the appropriate weights cij. First, we consider the predicted outputs of capsule j based on the output from capsule i. To compute the actual output of capsule j, we compute a weighted sum of these predictions. The agreement between these vectors is calculated using cosine function. The raw weights are then updated based on agreement, and a softmax function is then applied to retrieve the final weights and ensure a total summation to 1. 
+_[Figure 20. Architecture of the first three encoding layers of the capsule network.]_
+
+Next, let c<sub>ij</sub> be the weights of this layer, such that sum of the product of capsule _i_ and all weights c<sub>ij</sub> is equal to 1. Further, the total input to capsule _j_ in the DigitCaps layer is s<sub>j</sub> = c<sub>ij</sub>*u’<sub>j|i</sub>, or the weighted sum of the predictions computed using the transformation matrix. 
+
+Subsequently, the routing by agreement function must be used to determine the appropriate weights c<sub>ij</sub>. First, we consider the predicted outputs of capsule _j_ based on the output from capsule _i_. To compute the actual output of capsule _j_, we compute a weighted sum of these predictions. The agreement between these vectors is calculated using cosine function. The raw weights are then updated based on agreement, and a softmax function is then applied to retrieve the final weights and ensure a total summation to 1. 
+
+![Figure 21. Decoding layer consisting of fully connected layers.](https://cdn-images-1.medium.com/max/1600/1*zQrTVmUXjaDddZjErlaWBQ.png)
+
+_[Figure 21. Decoding layer consisting of fully connected layers.]_
 
 The loss function used in capsule networks is very similar to the SVM loss function. The loss function adds the loss for correct and incorrect DigitCap predictions, resulting in zero loss if the DigitCap prediction is correct with greater than the standard 0.9 threshold, and non-zero if the probability is less than 0.9. 
+
+![Figure 22. Explanation and diagram of CapsNet loss function.](https://cdn-images-1.medium.com/max/2000/1*y-bVFuiLReqSSdmdZ6wAmA.png)
+
+_[Figure 22. Explanation and diagram of CapsNet loss function.]_
+
+![Figure 23. Visualization of loss function values for both correct and incorrect DigitCap predictions.](https://cdn-images-1.medium.com/max/1600/1*9T2t_C5C1RjiDlW58rl0sA.png)
+
+_[Figure 23. Visualization of loss function values for both correct and incorrect DigitCap predictions.]_
 
 The routing function is applied for multiple iterations (three is the most common practice) and the output after the final iteration is passed on as the final output from the DigitCaps layer. Finally, a 3-layer fully connected neural net is added on top of the capsule network, acting as a Decoder layer. This layer learns to reconstruct the input images based on the output of the capsule network and ensures that the capsule network preserves all information required to reconstruct the original input image. 
 
